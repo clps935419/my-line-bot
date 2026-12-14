@@ -30,6 +30,13 @@ async function handleEvent(event) {
   const userInput = event.message.text;
   console.log("接收:", userInput);
 
+  if (userInput.trim() === "/myid") {
+    const userId = event.source?.userId;
+    const text = userId ? `你的 LINE User ID：${userId}` : "無法取得你的 LINE User ID";
+    await client.replyMessage(event.replyToken, [{ type: "text", text }]);
+    return;
+  }
+
   // 搜尋關鍵字回應
   let responseText = responses.default;
 

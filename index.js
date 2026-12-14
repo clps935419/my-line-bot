@@ -1,7 +1,6 @@
 import express from "express";
 import { middleware, Client } from "@line/bot-sdk";
 import dotenv from "dotenv";
-import responses from "./responses.json" assert { type: "json" };
 
 dotenv.config();
 
@@ -27,34 +26,13 @@ async function handleEvent(event) {
   if (event.type !== "message" || event.message.type !== "text") {
     return;
   }
-  const userInput = event.message.text;
-  console.log("接收:", userInput);
-
-  if (userInput.trim() === "/myid") {
-    const userId = event.source?.userId;
-    const text = userId ? `你的 LINE User ID：${userId}` : "無法取得你的 LINE User ID";
-    await client.replyMessage(event.replyToken, [{ type: "text", text }]);
+  if (event.message.text.trim() !== "/myid") {
     return;
   }
 
-  // 搜尋關鍵字回應
-  let responseText = responses.default;
-
-  // 遍歷所有回應類型
-  for (const responseType of Object.values(responses.responses)) {
-    // 檢查是否包含任何相關關鍵字
-    if (responseType.keywords.some((keyword) => userInput.includes(keyword))) {
-      responseText = responseType.reply;
-      break;
-    }
-  }
-
-  const echo = {
-    type: "text",
-    text: responseText,
-  };
-
-  await client.replyMessage(event.replyToken, [echo]);
+  const userId = event.source?.userId;
+  const text = userId ? `你的 LINE User ID：${userId}` : "無法取得你的 LINE User ID";
+  await client.replyMessage(event.replyToken, [{ type: "text", text }]);
 }
 
 const port = process.env.PORT || 3000;
